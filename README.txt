@@ -1,19 +1,9 @@
-RELEVÉ PS — VERSION 1 — PROTOTYPE HORS CONNEXION
+RELEVÉ PS V2.2 — TEST DE CONNEXION GOOGLE
 
-FONCTIONNALITÉS INCLUSES
-- Création d’un chantier à partir de son adresse uniquement ; un relevé local distinct par chantier.
-- Stockage local hors connexion avec IndexedDB.
-- DN PS : 20, 25, 32, 40, 50, 65, 80, 100, 125 et 150.
-- Codes matériel : RU, VB, PAP, TA, CIRC, SERV, BRD, CLAP, RUBBER, VVOL, FIL, COMP, PMP et DETR.
-- TAILLE : de 0 à 6.
-- Numérotation automatique des lignes ; le numéro de ligne correspond au numéro du matériel.
-- DN et TAILLE conservés après l’enregistrement, mais modifiables ; TYPE réinitialisé après chaque saisie.
-- Confirmation d’enregistrement non bloquante, dernières saisies, modification par ligne et recherche par numéro de ligne.
-- Annulation de la dernière saisie, clôture/réouverture du relevé et export CSV.
-- Cache du service worker pour rouvrir l’application hors connexion après un premier chargement en ligne réussi.
+Cette version conserve la saisie locale et le mode vocal de la V2.1. Elle ajoute un écran de configuration des identifiants Google, le test OAuth et la sélection du modèle Google Sheets et du dossier Drive avec Google Picker.
 
-LIMITES IMPORTANTES
-Ce prototype fonctionne localement. Il n’est pas encore installé sur l’iPhone et n’est pas encore connecté à Google Sheets. Le compteur de synchronisation est provisoire tant que le système de synchronisation Google Sheets n’est pas configuré. L’export CSV ne constitue pas une synchronisation automatique. Les données sont stockées dans le navigateur, sur cet appareil ; l’effacement des données du site ou du stockage du navigateur peut supprimer les relevés locaux. Effectuez régulièrement des sauvegardes pendant les essais.
+IMPORTANT : cette version ne synchronise PAS encore les relevés. Elle sert uniquement à tester l’authentification Google et la sélection des deux ressources. Ne remplacez pas encore la version publiée sur GitHub Pages.
 
-CONDITIONS D’INSTALLATION
-Une application web progressive (PWA) doit être hébergée en HTTPS (ou sur localhost pour le développement) avant de pouvoir être installée depuis Safari et utiliser son service worker hors connexion. Ouvrir l’adresse hébergée dans Safari, toucher Partager, puis « Sur l’écran d’accueil ». Le premier chargement doit être effectué avec une connexion Internet afin de mettre les fichiers en cache. Ensuite, l’interface et les relevés enregistrés pourront être utilisés hors connexion.
+Dans l’application : GOOGLE DRIVE > CONFIGURER. Collez l’ID client OAuth et la clé API Picker enregistrés localement. Enregistrez, puis cliquez sur TESTER LA CONNEXION GOOGLE. Une fois connecté, choisissez le modèle Google Sheets puis le dossier ETAT RECAP IPHONE.
+
+Les identifiants sont enregistrés dans le stockage local du navigateur utilisé. Ne les saisissez pas sur un ordinateur partagé. La clé API doit rester restreinte à Google Picker API et au domaine GitHub Pages.
