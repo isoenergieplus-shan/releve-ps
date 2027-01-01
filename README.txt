@@ -1,9 +1,7 @@
-RELEVÉ PS V2.2 — TEST DE CONNEXION GOOGLE
+RELEVE PS V2.3 - Synchronisation Google + renommage chantier
 
-Cette version conserve la saisie locale et le mode vocal de la V2.1. Elle ajoute un écran de configuration des identifiants Google, le test OAuth et la sélection du modèle Google Sheets et du dossier Drive avec Google Picker.
+Cette version conserve la saisie manuelle, le mode vocal, le stockage local et la configuration Google.
 
-IMPORTANT : cette version ne synchronise PAS encore les relevés. Elle sert uniquement à tester l’authentification Google et la sélection des deux ressources. Ne remplacez pas encore la version publiée sur GitHub Pages.
+Nouvelle fonction : dans CHANTIERS, bouton RENOMMER pour modifier le nom/adresse d'un chantier sans supprimer les matériels. Si un fichier Google Sheets est déjà associé, son nom Drive est mis à jour immédiatement lorsque Google est connecté et en ligne, ou lors de la prochaine synchronisation. La cellule RELEVE PS!G15 est actualisée à la prochaine synchronisation.
 
-Dans l’application : GOOGLE DRIVE > CONFIGURER. Collez l’ID client OAuth et la clé API Picker enregistrés localement. Enregistrez, puis cliquez sur TESTER LA CONNEXION GOOGLE. Une fois connecté, choisissez le modèle Google Sheets puis le dossier ETAT RECAP IPHONE.
-
-Les identifiants sont enregistrés dans le stockage local du navigateur utilisé. Ne les saisissez pas sur un ordinateur partagé. La clé API doit rester restreinte à Google Picker API et au domaine GitHub Pages.
+Avant publication : tester la création et la synchronisation sur un chantier fictif. La syntaxe JavaScript a été vérifiée ; un test réel Google Sheets reste nécessaire.
