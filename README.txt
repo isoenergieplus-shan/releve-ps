@@ -1,4 +1,4 @@
-RELEVE PS V2.4 — VERSION CONSOLIDÉE DE TEST
+RELEVE PS V2.6 — CORRECTION DES LIGNES AVANT SIGNATURES
 
 Cette archive réunit les fonctions présentes dans la V2.3 renommage :
 - saisie manuelle et mode vocal français ;
@@ -8,6 +8,7 @@ Cette archive réunit les fonctions présentes dans la V2.3 renommage :
 - sélection du modèle Google Sheets et du dossier Drive ;
 - bouton de synchronisation du chantier actif ;
 - création d'une copie du modèle puis écriture dans RELEVE PS et ETAT RECAP ;
+- ajustement automatique des lignes avant les signatures : ajout si nécessaire, suppression des lignes vides en trop ;
 - conservation locale des relevés hors connexion.
 
 IMPORTANT — La synchronisation Google doit encore être validée de bout en bout avec le vrai modèle et le compte Google. Ne pas considérer cette archive comme une version de production avant vérification du fichier créé, des cellules remplies et du comportement hors connexion.

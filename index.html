@@ -75,18 +75,41 @@ async function createSpreadsheetCopy(site,cfg){const name='ETAT RECAP - '+site.a
 async function writeSiteToSheet(site,rows){
  // Répartition dynamique : première moitié à gauche (B:E), seconde moitié à droite (G:J).
  const recapLeft=[],recapRight=[];const half=Math.ceil(rows.length/2);
- rows.forEach((r,i)=>{const rowNo=19+(i<half?i:i-half);if(i<half){recapLeft.push({range:`'ETAT RECAP'!B${rowNo}:E${rowNo}`,values:[[r.line,'COVEREASY',r.typeName,r.dn]]})}else{recapRight.push({range:`'ETAT RECAP'!G${rowNo}:J${rowNo}`,values:[[r.line,'COVEREASY',r.typeName,r.dn]]})}});
- // Repérer la première ligne du bloc de signatures pour ne jamais l'effacer.
+ rows.forEach((r,i)=>{
+  const rowNo=19+(i<half?i:i-half);
+  if(i<half){recapLeft.push({range:`'ETAT RECAP'!B${rowNo}:E${rowNo}`,values:[[r.line,'COVEREASY',r.typeName,r.dn]]})}
+  else{recapRight.push({range:`'ETAT RECAP'!G${rowNo}:J${rowNo}`,values:[[r.line,'COVEREASY',r.typeName,r.dn]]})}
+ });
+ // Repérer la première ligne des signatures, en acceptant les accents et variantes de tirets.
  const scan=await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}/values/${encodeURIComponent("'ETAT RECAP'!A1:J1000")}`);
- const values=scan.values||[];let signatureRow=values.findIndex(row=>(row||[]).some(cell=>String(cell||'').toUpperCase().includes('FAIT À LE PRE-SAINT-GERVAIS')))+1;
- if(!signatureRow)throw new Error('Bloc de signatures introuvable dans ETAT RECAP. Aucune donnée du récapitulatif n’a été effacée.');
- // Le bloc de signatures descend uniquement si la liste a besoin de plus de lignes.
+ const values=scan.values||[];
+ const normalizeText=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const signatureIndex=values.findIndex(row=>(row||[]).some(cell=>{
+  const value=normalizeText(cell);
+  return value.includes('FAIT A LE PRE SAINT GERVAIS');
+ }));
+ if(signatureIndex<0)throw new Error('Bloc de signatures introuvable dans ETAT RECAP. Aucune ligne n’a été déplacée.');
+ let signatureRow=signatureIndex+1;
  const desiredSignatureRow=19+half;
- if(signatureRow<desiredSignatureRow){const count=desiredSignatureRow-signatureRow;await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{insertDimension:{range:{sheetId:await getSheetId(site.sheetId,'ETAT RECAP'),dimension:'ROWS',startIndex:signatureRow-1,endIndex:signatureRow-1+count},inheritFromBefore:true}}]})});signatureRow=desiredSignatureRow;}
- const lastMaterialRow=Math.max(19,signatureRow-1);
- const data=[{range:"'RELEVE PS'!A2:D1001",values:rows.map(r=>[r.line,r.dn,r.typeName,r.size])},{range:"'RELEVE PS'!G15",values:[[site.address]]},{range:"'ETAT RECAP'!H7",values:[[site.siteKind]]}];
- // Effacer uniquement la zone de saisie située avant les signatures.
- await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`'ETAT RECAP'!B19:E${lastMaterialRow}`,`'ETAT RECAP'!G19:J${lastMaterialRow}`,"'RELEVE PS'!A2:D1001"]})});
+ const sheetId=await getSheetId(site.sheetId,'ETAT RECAP');
+ // Ajuster exactement l'espace avant les signatures : ajouter ou supprimer les lignes excédentaires.
+ if(signatureRow<desiredSignatureRow){
+  const count=desiredSignatureRow-signatureRow;
+  await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{insertDimension:{range:{sheetId,dimension:'ROWS',startIndex:signatureRow-1,endIndex:desiredSignatureRow-1},inheritFromBefore:true}}]})});
+  signatureRow=desiredSignatureRow;
+ }else if(signatureRow>desiredSignatureRow){
+  await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId,dimension:'ROWS',startIndex:desiredSignatureRow-1,endIndex:signatureRow-1}}}]})});
+  signatureRow=desiredSignatureRow;
+ }
+ const data=[
+  {range:"'RELEVE PS'!A2:D1001",values:rows.map(r=>[r.line,r.dn,r.typeName,r.size])},
+  {range:"'RELEVE PS'!G15",values:[[site.address]]},
+  {range:"'ETAT RECAP'!H7",values:[[site.siteKind]]}
+ ];
+ // Nettoyer les anciennes saisies ; ne jamais effacer les signatures.
+ const ranges=["'RELEVE PS'!A2:D1001"];
+ if(half>0)ranges.push(`'ETAT RECAP'!B19:E${18+half}`,`'ETAT RECAP'!G19:J${18+half}`);
+ await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges})});
  data.push(...recapLeft,...recapRight);
  await googleApi(`https://sheets.googleapis.com/v4/spreadsheets/${site.sheetId}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data})});
 }
